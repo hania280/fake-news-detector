@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VeritasAI - A high-performance, client-side Machine Learning system for detection of Fake News, AI-generated content, and sensationalized journalism.">
+  <title>VeritasAI - News Veracity & ML Analysis Lab</title>
+  
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+  <!-- Background Glow FX -->
+  <div class="glow-bg">
+    <div class="glow-sphere glow-sphere-1"></div>
+    <div class="glow-sphere glow-sphere-2"></div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header class="main-header glass-card">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Veritas<span class="gradient-text">AI</span></h1>
+          <span class="sub-logo">NEWS VERACITY & ML LAB</span>
+        </div>
+      </div>
+      
+      <nav class="nav-tabs">
+        <button class="nav-btn active" id="tab-analyzer-btn" onclick="switchTab('analyzer')">
+          <i data-lucide="file-search"></i>
+          <span>Analyzer Lab</span>
+        </button>
+        <button class="nav-btn" id="tab-sandbox-btn" onclick="switchTab('sandbox')">
+          <i data-lucide="cpu"></i>
+          <span>Lexicon Sandbox</span>
+        </button>
+        <button class="nav-btn" id="tab-sources-btn" onclick="switchTab('sources')">
+          <i data-lucide="globe"></i>
+          <span>Credibility Directory</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN VIEWS -->
+    <main class="main-content">
+
+      <!-- ================= TAB 1: ANALYZER LAB ================= -->
+      <section class="tab-view active" id="view-analyzer">
+        <div class="analyzer-grid">
+          
+          <!-- Left Column: Input & Templates -->
+          <div class="analyzer-left">
+            <!-- Templates Card -->
+            <div class="glass-card template-card">
+              <div class="card-header">
+                <i data-lucide="layers" class="accent-cyan"></i>
+                <h2>Demo Article Templates</h2>
+              </div>
+              <p class="card-description">Select a pre-configured template to load and test the detector instantly.</p>
+              <div class="template-grid" id="template-buttons">
+                <!-- Injected dynamically from app.js -->
+              </div>
+            </div>
+
+            <!-- Text Input Card -->
+            <div class="glass-card editor-card">
+              <div class="card-header justify-between">
+                <div class="flex-align">
+                  <i data-lucide="text-quote" class="accent-cyan"></i>
+                  <h2>Article Text Editor</h2>
+                </div>
+                <div class="word-counter" id="editor-word-count">0 words</div>
+              </div>
+              <div class="textarea-container">
+                <textarea id="analyzer-input" placeholder="Paste a news article, paragraph, or headline here to run the veracity models..."></textarea>
+                <div class="editor-actions">
+                  <button id="clear-input-btn" class="btn btn-secondary" onclick="clearInput()">
+                    <i data-lucide="trash-2"></i> Clear
+                  </button>
+                  <button id="analyze-btn" class="btn btn-primary btn-glow" onclick="runAnalysis()">
+                    <i data-lucide="sparkles"></i> Run Analysis
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Verification Dashboard -->
+          <div class="analyzer-right">
+            <div class="glass-card dashboard-card" id="analysis-dashboard">
+              <div class="card-header">
+                <i data-lucide="gauge" class="accent-cyan"></i>
+                <h2>Analysis Dashboard</h2>
+              </div>
+
+              <!-- Main Veracity Metric -->
+              <div class="veracity-gauge-container">
+                <div class="gauge-ring-outer">
+                  <svg class="gauge-svg" viewBox="0 0 120 120">
+                    <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+                    <circle class="gauge-value" id="gauge-circle" cx="60" cy="60" r="50"></circle>
+                  </svg>
+                  <div class="gauge-value-text" id="veracity-score-num">--%</div>
+                </div>
+                <div class="gauge-verdict">
+                  <div class="verdict-badge" id="veracity-verdict-badge">Waiting...</div>
+                  <h3 id="veracity-headline">Input Text Required</h3>
+                  <p class="verdict-summary" id="veracity-explanation">Paste text in the editor and click "Run Analysis" to calculate the authenticity parameters.</p>
+                </div>
+              </div>
+
+              <!-- Sub-metrics Grid -->
+              <div class="metrics-grid">
+                <!-- Metric 1 -->
+                <div class="metric-card glass-subcard">
+                  <div class="metric-info">
+                    <span class="metric-label">Sensationalism</span>
+                    <span class="metric-val" id="metric-sensationalism-val">--%</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar indicator-crimson" id="metric-sensationalism-bar" style="width: 0%"></div>
+                  </div>
+                  <span class="metric-meta" id="metric-sensationalism-meta">Extreme statements / clickbait</span>
+                </div>
+
+                <!-- Metric 2 -->
+                <div class="metric-card glass-subcard">
+                  <div class="metric-info">
+                    <span class="metric-label">Factual Density</span>
+                    <span class="metric-val" id="metric-density-val">--%</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar indicator-emerald" id="metric-density-bar" style="width: 0%"></div>
+                  </div>
+                  <span class="metric-meta" id="metric-density-meta">Proper nouns, numbers & dates</span>
+                </div>
+
+                <!-- Metric 3 -->
+                <div class="metric-card glass-subcard">
+                  <div class="metric-info">
+                    <span class="metric-label">Subjectivity</span>
+                    <span class="metric-val" id="metric-subjectivity-val">--%</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar indicator-purple" id="metric-subjectivity-bar" style="width: 0%"></div>
+                  </div>
+                  <span class="metric-meta" id="metric-subjectivity-meta">Personal opinions & pronouns</span>
+                </div>
+
+                <!-- Metric 4 -->
+                <div class="metric-card glass-subcard">
+                  <div class="metric-info">
+                    <span class="metric-label">Readability Level</span>
+                    <span class="metric-val" id="metric-readability-val">--</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar indicator-cyan" id="metric-readability-bar" style="width: 0%"></div>
+                  </div>
+                  <span class="metric-meta" id="metric-readability-meta">Linguistic structure index</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Highlights Row (Full width underneath) -->
+        <div class="highlights-row glass-card" id="highlights-container-card">
+          <div class="card-header justify-between">
+            <div class="flex-align">
+              <i data-lucide="highlight" class="accent-cyan"></i>
+              <h2>Attribution Word Highlights</h2>
+            </div>
+            <div class="highlight-legend">
+              <span class="legend-item"><span class="legend-dot color-real"></span>Leans Real</span>
+              <span class="legend-item"><span class="legend-dot color-neutral"></span>Neutral</span>
+              <span class="legend-item"><span class="legend-dot color-fake"></span>Leans Fake</span>
+            </div>
+          </div>
+          <p class="card-description">Interactive NLP markup. Hover over colored words to see their influence weight calculated by the Naive Bayes machine learning model.</p>
+          
+          <div class="highlighted-text-viewer" id="highlighted-text-output">
+            <div class="empty-state">
+              <i data-lucide="text-cursor-input"></i>
+              <p>Word highlighting will appear here after you run the analysis.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: LEXICON SANDBOX ================= -->
+      <section class="tab-view" id="view-sandbox">
+        <!-- Model Stats Row -->
+        <div class="sandbox-stats-grid">
+          <div class="glass-card stat-card">
+            <i data-lucide="hash" class="stat-icon text-cyan"></i>
+            <div class="stat-data">
+              <span class="stat-num" id="stat-vocab-size">0</span>
+              <span class="stat-label">Unique Features in Vocabulary</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card">
+            <i data-lucide="check-circle-2" class="stat-icon text-emerald"></i>
+            <div class="stat-data">
+              <span class="stat-num" id="stat-real-docs">0</span>
+              <span class="stat-label">Real Training Documents</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card">
+            <i data-lucide="x-circle" class="stat-icon text-crimson"></i>
+            <div class="stat-data">
+              <span class="stat-num" id="stat-fake-docs">0</span>
+              <span class="stat-label">Fake Training Documents</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sandbox-grid">
+          <!-- Left Column: Trainer Input -->
+          <div class="sandbox-left glass-card">
+            <div class="card-header justify-between">
+              <div class="flex-align">
+                <i data-lucide="plus-circle" class="accent-cyan"></i>
+                <h2>Model Training Console</h2>
+              </div>
+              <button id="reset-model-btn" class="btn btn-secondary btn-sm text-crimson-hover" onclick="resetModel()">
+                <i data-lucide="rotate-ccw"></i> Reset Model
+              </button>
+            </div>
+            <p class="card-description">Submit custom articles into the classifier vocabulary. Increment counts to tune the weights.</p>
+            
+            <form id="training-form" onsubmit="handleTrainSubmit(event)">
+              <div class="form-group">
+                <label for="train-title">Article Title</label>
+                <input type="text" id="train-title" required placeholder="e.g. Breaking News: Scientist achieves energy breakthrough">
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="train-category">Category</label>
+                  <select id="train-category">
+                    <option value="Politics">Politics</option>
+                    <option value="Science & Tech">Science & Tech</option>
+                    <option value="Health">Health</option>
+                    <option value="General" selected>General</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label>Training Label</label>
+                  <div class="radio-toggle-group">
+                    <label class="radio-label">
+                      <input type="radio" name="train-label" value="real" checked>
+                      <span class="radio-custom real-custom">Real News</span>
+                    </label>
+                    <label class="radio-label">
+                      <input type="radio" name="train-label" value="fake">
+                      <span class="radio-custom fake-custom">Fake News</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="train-text">Article Content</label>
+                <textarea id="train-text" required placeholder="Paste the content of the article here. Ensure it has representative vocabulary for the selected label..." style="height: 160px;"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-full" id="submit-training-btn">
+                <i data-lucide="plus"></i> Train Document Instance
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Learned Weights Vocabulary -->
+          <div class="sandbox-right glass-card">
+            <div class="card-header">
+              <i data-lucide="file-text" class="accent-cyan"></i>
+              <h2>Model Vocabulary Influence Weights</h2>
+            </div>
+            <p class="card-description">Top keywords and word combinations representing the learned coefficients for both classes. Scores represent relative probability ratio.</p>
+
+            <div class="vocab-tables-split">
+              <!-- Real Table -->
+              <div class="vocab-column">
+                <h3 class="vocab-header text-emerald"><i data-lucide="chevron-up"></i> Top Indicators of Real News</h3>
+                <div class="vocab-table-container">
+                  <table class="vocab-table" id="vocab-real-table">
+                    <thead>
+                      <tr>
+                        <th>Word / N-gram</th>
+                        <th>Ratio Weight</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Injected dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Fake Table -->
+              <div class="vocab-column">
+                <h3 class="vocab-header text-crimson"><i data-lucide="chevron-down"></i> Top Indicators of Fake News</h3>
+                <div class="vocab-table-container">
+                  <table class="vocab-table" id="vocab-fake-table">
+                    <thead>
+                      <tr>
+                        <th>Word / N-gram</th>
+                        <th>Ratio Weight</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Injected dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: SOURCES DIRECTORY ================= -->
+      <section class="tab-view" id="view-sources">
+        <div class="glass-card sources-main-card">
+          <div class="card-header">
+            <i data-lucide="globe" class="accent-cyan"></i>
+            <h2>Domain Credibility Database</h2>
+          </div>
+          <p class="card-description">Search or check the reliability ratings of common news organizations, publishers, and media agencies.</p>
+          
+          <div class="search-bar-container">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="source-search-input" placeholder="Type a domain name to filter... e.g. nytimes.com, infowars.com, or apnews.com" oninput="filterSources()">
+          </div>
+
+          <div class="sources-table-container">
+            <table class="sources-table" id="sources-directory-table">
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>Source Name</th>
+                  <th>Classification</th>
+                  <th>Verification Standard</th>
+                  <th>Analyst Notes</th>
+                </tr>
+              </thead>
+              <tbody id="sources-directory-body">
+                <!-- Injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+      <div class="footer-left">
+        <p>&copy; 2026 VeritasAI Laboratory. Open Source Local Sandbox.</p>
+      </div>
+      <div class="footer-right">
+        <span class="badge badge-outline">Veritas Classifier v1.2</span>
+        <span class="badge badge-outline">Local Core</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Word Hover Tooltip Element -->
+  <div class="weight-tooltip" id="weight-tooltip">--</div>
+
+  <!-- Scripts -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
